@@ -16,8 +16,15 @@ Ordered judge criteria:
   5. Quality checklist: concrete pass/fail checks (eye shape,
      hands, likeness drift, light direction, palette creep).
 
-Three mechanism families were built and duelled blind under two
-judge stances (art director; plain-model first-time user):
+Round 2 (rank 4824/6411, frozen score, neighbours all the same
+Mara lock family): three new families were built and duelled
+blind under two judge stances (art director; plain-model
+first-time user): drift-correction (never-list + one-dial drift
+table, won 32+32), numeric-qc (fixed numbers + reject loop,
+art stance only), turnaround-sheet (character sheet reference,
+art stance only). The incumbent lock-plus-master checklist was
+re-capped after both stances called the drift table much
+stronger. Original families:
 slot-formula (verbatim locks + brace slots), transform-recipe
 (master portrait edited at fixed identity weight/seed), and
 lock-plus-master, the hybrid the split verdict forced: verbatim
@@ -55,7 +62,7 @@ LINES = [
      "pass/fail: mole left of chin? eyes 1 width apart? "
      "bob+widow's peak? key left/3200K/rim? teal-amber, no neon? "
      "hands 5 fingers? Fail: re-edit master",
-     (3, 3, 3, 3, 3)),
+     (3, 3, 3, 3, 2)),
     ("slot-formula",
      "FACE LOCK (verbatim): Mara Voss, 34, oval face, high "
      "cheekbones, almond dark-brown eyes 1 eye-width apart, low "
@@ -96,6 +103,69 @@ LINES = [
      "rim? teal-amber, grain? hands 5 fingers? Fail: re-edit "
      "from master, never drifted copy.",
      (3, 3, 3, 2, 3)),
+    ("drift-correction",
+     (
+     'FORMULA=what must never change;fix drift one dial. INES '
+     'DUARTE,41: square jaw,deep green eyes 32mm apart,scar th'
+     'rough left brow,broken nose bridge,front-tooth gap,silve'
+     'r streak right temple,freckles,auburn bob. NEVER LIST (n'
+     'egative prompt): no younger,slimmer jaw,blue eyes,scar o'
+     'n right,closed gap,straight hair,beauty filter,flash,neo'
+     'n. STYLE+LIGHT: medium-format,sage/rust,key right 30deg,'
+     '5600K,fill 3:1,matte skin,pores,cool rim,grain. TEMPLATE'
+     ': Ines+NEVER+STYLE+{pose=seated}{wardrobe=rust suit}{cam'
+     'era=50mm f/2}{scene=harbour cafe,dawn},seed 90210,ref 0.'
+     '85. SCENES:1)laughing,harbour cafe.2)ferry deck,wind.3)n'
+     'ight market,lanterns. DRIFT TABLE in order,fix first fai'
+     "lure only: scar flipped->'scar camera-left';jaw soft->'s"
+     "quare jaw,41';eyes drift->reference +0.05;light flipped-"
+     ">'key camera-right';palette creep->delete colour word;ha"
+     'nds wrong->crop waist-up. Pass=6 green: scar,gap,streak,'
+     'jaw,key,sage/rust. Plain model: paste verbatim,braces on'
+     'ly. New face: rewrite features+NEVER,keep table.'),
+     (3, 3, 3, 3, 3)),
+    ("numeric-qc",
+     (
+     'FORMULA=1 master+fixed numbers+reject loop. MASTER: Ines'
+     ' Duarte,41,square jaw,deep-set green eyes 32mm apart,sca'
+     'r through left brow,broken nose bridge,front-tooth gap,s'
+     'ilver streak right temple,freckles,wavy auburn bob. Mast'
+     'er front,85mm,f/4,grey;never regenerate. EVERY SCENE: ed'
+     'it master,identity weight 0.90 close/0.82 waist/0.75 wid'
+     'e,denoise 0.35,CFG 5.5,28 steps,seed 90210+scene no.,fac'
+     'e 512px min. STYLE+LIGHT: medium-format editorial,sage/r'
+     'ust,key right 30deg,5600K,fill 3:1,matte skin,grain,no f'
+     'lash/neon. SLOTS {pose=seated}{wardrobe=rust linen suit}'
+     '{camera=50mm f/2}{scene=harbour cafe}. SCENES:1)laughing'
+     ',harbour cafe.2)ferry deck,wind,scar/streak.3)night mark'
+     'et,lanterns,key still right. QC pass all or reject,seed+'
+     '1: scar left brow? tooth gap? streak right? eye spacing '
+     'kept? key right/5600K/sage-rust only? 5 fingers,no extra'
+     ' teeth? 3 rejects: identity +0.05,never edit master. No '
+     'edit tool: paste MASTER+STYLE verbatim,braces only. New '
+     'face: swap master,keep numbers.'),
+     (3, 3, 2, 3, 3)),
+    ("turnaround-sheet",
+     (
+     'FORMULA=build her sheet once,cast her forever. SHEET one'
+     ' 3:2 plate,grey,5600K: front/left/right profile/3-4 view'
+     '+6 expressions(neutral,laugh,frown,surprise,squint,smile'
+     '),labelled. INES DUARTE,41: square jaw,deep-set green ey'
+     'es,scar through left brow,broken nose bridge,front-tooth'
+     ' gap,silver streak right temple,freckles,wavy auburn bob'
+     '. EVERY SCENE: attach sheet reference 0.85,seed 90210+sc'
+     'ene,CFG 5.5,28 steps,write only {pose}{wardrobe}{scene};'
+     'no face words,sheet is face. STYLE+LIGHT: medium-format '
+     'editorial,#8A9B84 #B4552D #E8DCC8 only,key right 30deg,5'
+     '600K,fill 3:1,matte skin,grain,no flash/neon. Defaults {'
+     'pose=seated}{wardrobe=rust suit}{camera=50mm f/2}{scene='
+     'harbour cafe}. SCENES:1)laughing,harbour cafe.2)ferry de'
+     'ck,wind.3)night market,lanterns,key still right. CHECK v'
+     's sheet: scar side? gap? streak side? jaw square? 3 swat'
+     'ches only? key right? 5 fingers? Fail: sheet 0.90,nothin'
+     'g else. No reference tool: paste INES+STYLE lines verbat'
+     'im,braces only. New face: new sheet,reuse slots.'),
+     (3, 3, 3, 2, 3)),
 ]
 
 
@@ -115,8 +185,9 @@ def check_legal(lines):
         # Winner-shape guard: cap-length detail board, digits in
         # the slots/locks, all five brief parts present.
         assert sum(ch.isdigit() for ch in text) >= 20, name
-        for part in ("SCENES:", "CHECK pass/fail:"):
-            assert part in text, (name, part)
+        assert "SCENES:" in text, name
+        assert any(part in text for part in
+                   ("CHECK", "QC pass", "DRIFT TABLE")), name
     return True
 
 
